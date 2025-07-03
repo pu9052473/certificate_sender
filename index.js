@@ -117,21 +117,14 @@ async function getEmailTransporter(email, password) {
 async function generateCertificate(templateBuffer, name) {
   try {
     const pdfDoc = await PDFDocument.load(templateBuffer);
-    const page = pdfDoc.getPages()[0];
-    const { width, height } = page.getSize();
+    const form = pdfDoc.getForm();
 
-    const font = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const fontSize = 24;
-    const textWidth = font.widthOfTextAtSize(name, fontSize);
+    form.getTextField('receiver_name').setText(name);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    
+    form.getTextField('receiver_name').updateAppearances(boldFont);
 
-    page.drawText(name, {
-      x: (width - textWidth) / 2,
-      y: height / 2,
-      size: fontSize,
-      font: font,
-      color: rgb(0, 0, 0)
-    });
-
+    form.flatten();
     return await pdfDoc.save();
   } catch (error) {
     console.error('Error generating certificate:', error);
